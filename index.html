@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f4">
+  <meta name="description" content="京都駅周辺で集めた案内表示や駅構内の写真アーカイブ。">
+  <title>アーカイブサイト</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #eff0ed;
+      --surface: #fff;
+      --ink: #192c33;
+      --muted: #647176;
+      --line: #d4dbd8;
+      --accent: #183b47;
+      --yellow: #efc54f;
+      --orange: #e77943;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      background-image: linear-gradient(90deg, #183b4708 1px, transparent 1px);
+      background-size: 32px 100%;
+      color: var(--ink);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      line-height: 1.7;
+    }
+    .page { width: min(1480px, 100%); margin: 0 auto; padding: 0 clamp(18px, 5vw, 76px) 56px; }
+    .site-header { position: relative; overflow: hidden; margin-top: 26px; padding: clamp(36px, 6vw, 72px); border-bottom: 7px solid var(--yellow); background: var(--accent); color: #fff; }
+    .site-header::after { position: absolute; top: 18px; right: 20px; bottom: 18px; width: 8px; background: repeating-linear-gradient(to bottom, var(--yellow) 0 20px, transparent 20px 32px); opacity: .85; content: ""; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 13px; color: var(--yellow); font-size: .76rem; font-weight: 700; letter-spacing: .14em; }
+    .eyebrow::before { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); content: ""; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 650; letter-spacing: .08em; line-height: 1.3; }
+    .topic { max-width: 760px; margin: 25px 0 0; padding: 13px 17px; border-left: 4px solid var(--orange); background: #ffffff12; color: #fff; font-size: clamp(1rem, 2vw, 1.25rem); }
+    .topic-label { display: block; margin-bottom: 3px; color: #d8e3e4; font-size: .74rem; font-weight: 700; letter-spacing: .06em; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 35px 0 18px; }
+    .section-head h2 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: .08em; }
+    .count { color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.2vw, 30px); align-items: start; }
+    .card { min-width: 0; overflow: hidden; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 5px 16px #183b470c; }
+    .card figure { margin: 0; }
+    .card img { display: block; width: 100%; height: auto; background: #e9ecea; }
+    .card-info { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 14px 16px 16px; border-top: 3px solid var(--yellow); }
+    .card h3 { margin: 0; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+    .words { margin: 5px 0 0; color: var(--muted); font-size: .88rem; }
+    .number { flex: 0 0 auto; min-width: 34px; padding: 2px 6px; background: var(--accent); color: #fff; text-align: center; font-size: .76rem; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+    footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) {
+      .page { padding-right: 14px; padding-left: 14px; padding-bottom: 34px; }
+      .site-header { margin-top: 14px; padding: 34px 22px 28px; }
+      .site-header::after { right: 11px; top: 12px; bottom: 12px; width: 5px; }
+      .topic { margin-top: 19px; padding: 12px 14px; }
+      .section-head { margin-top: 26px; }
+      .grid { grid-template-columns: 1fr; gap: 16px; }
+      .card-info { padding: 12px 13px 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="site-header">
+      <p class="eyebrow">写真の記録</p>
+      <h1>アーカイブサイト</h1>
+      <p class="topic"><span class="topic-label">いま気になっていること</span>京都に観光客が多いのはなぜなのか</p>
+    </header>
+
+    <section aria-labelledby="archive-heading">
+      <div class="section-head">
+        <h2 id="archive-heading">写真アーカイブ</h2>
+        <span class="count" id="item-count" aria-live="polite"></span>
+      </div>
+      <div class="grid" id="archive-grid"></div>
+    </section>
+    <footer>アーカイブサイト</footer>
+  </main>
+  <script>
+    const photos = [
+      ["京都駅のバス乗り場表示", "バス乗り場を示す床の表示"],
+      ["バス・タクシー乗り場", "バスとタクシーの乗り場を示す床の表示"],
+      ["駅構内の床案内", "駅構内の通路と床の案内表示"],
+      ["避難口の床サイン", "床に設置された避難口のサイン"],
+      ["点字ブロック", "駅構内の点字ブロック"],
+      ["駅構内の案内板", "駅構内の案内板とエスカレーター"],
+      ["バス乗り場の床表示", "床に表示されたバス乗り場の案内"],
+      ["駅構内の案内表示", "駅構内の案内表示"],
+      ["バス乗り場の案内", "屋外のバス乗り場案内"],
+      ["市バスのりば D1", "市バスのりばを示す案内板"],
+      ["バスの発車予定時刻", "バスの発車予定時刻を表示する案内板"],
+      ["地下鉄の案内", "地下鉄の駅と路線を案内する表示"],
+      ["バスのりば C6", "床に表示されたバスのりば案内"],
+      ["バスのりば C6", "床に表示された比叡山方面の案内"],
+      ["市バス系統の案内", "市バス系統を案内する掲示板"],
+      ["トイレの案内表示", "トイレと多目的トイレの案内表示"],
+      ["多目的トイレの案内", "多目的トイレを示す表示"],
+      ["免税カウンターの案内", "免税カウンターを案内する表示"],
+      ["インフォメーション", "駅構内のインフォメーション案内"],
+      ["レストラン街の床案内", "レストラン街を示す床のイラスト"],
+      ["京都ポルタのフロアマップ", "京都ポルタのフロアマップ"],
+      ["京都駅北口の案内図", "京都駅北口の案内図とバスのりば案内"],
+      ["駅構内の方向案内", "地下鉄やトイレなどを示す天井の案内板"],
+      ["免税カウンターへの案内", "免税カウンターへの方向を示す床の表示"],
+      ["駅構内の時刻表示", "駅構内に設置された時刻表示"],
+      ["免税カウンターのフロア案内", "免税カウンターへの経路を示す床の案内図"],
+      ["ATMの表示", "ATMを示す表示"],
+      ["レストラン・カフェ案内", "レストランとカフェの案内板"],
+      ["AEDの表示", "AED設置場所を示す案内"],
+      ["館内の案内表示", "館内設備を示す案内表示"],
+      ["避難経路図", "避難経路を示す館内図"],
+      ["駅構内の階段", "案内デザインが施された駅構内の階段"],
+      ["レストランの案内", "レストランを案内する掲示"],
+      ["レストラン・カフェの一覧", "レストランとカフェの店舗案内板"],
+      ["バスターミナルの案内", "バスターミナルとエレベーターの方向案内"],
+      ["駅構内の案内板", "階段付近の案内表示"],
+      ["駅弁・総菜売場の案内", "駅弁と総菜売場を示す床の案内"],
+      ["駅構内の方向案内", "地下鉄やトイレの方向を示す案内板"],
+      ["ごみ分別の案内", "ごみの分別方法を示す表示"],
+      ["鉄道・地下鉄・バスの案内", "鉄道、地下鉄、バスを示す案内表示"]
+    ];
+
+    const grid = document.getElementById("archive-grid");
+    grid.innerHTML = photos.map(([name, alt], index) => {
+      const number = String(index + 1).padStart(2, "0");
+      return `<article class="card">
+        <figure>
+          <img src="images/${number}.jpg" alt="${alt}" loading="lazy"${index === 0 ? ' fetchpriority="high"' : ""}>
+          <figcaption class="card-info">
+            <div><h3>${name}</h3><p class="words">(ここに言葉)</p></div>
+            <span class="number">${number}</span>
+          </figcaption>
+        </figure>
+      </article>`;
+    }).join("");
+    document.getElementById("item-count").textContent = `${photos.length}件`;
+  </script>
+</body>
+</html>
