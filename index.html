@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css">
   <meta name="theme-color" content="#f7f7f4">
   <meta name="description" content="京都駅周辺で集めた案内表示や駅構内の写真アーカイブ。">
   <title>アーカイブサイト</title>
@@ -47,6 +48,18 @@
     .card-info { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 14px 16px 16px; border-top: 3px solid var(--yellow); }
     .card h3 { margin: 0; font-size: 1rem; font-weight: 650; line-height: 1.5; }
     .words { margin: 5px 0 0; color: var(--muted); font-size: .88rem; }
+
+    .category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.2vw, 30px); }
+    .category-card { padding: 18px 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 5px 16px #183b470c; }
+    .category-card h3 { margin: 0 0 7px; font-size: 1rem; }
+    .category-card p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .metadata { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 4px 10px; margin: 12px 0 0; padding: 10px 16px 15px; border-top: 1px solid var(--line); font-size: .82rem; line-height: 1.5; }
+    .metadata dt { color: var(--muted); }
+    .metadata dd { min-width: 0; min-height: 1.25em; margin: 0; overflow-wrap: anywhere; }
+    .words .field-label { color: var(--muted); font-size: .78rem; margin-right: 5px; }
+    @media (max-width: 900px) { .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .category-grid { grid-template-columns: 1fr; gap: 12px; } .category-card { padding: 15px 16px; } }
+
     .number { flex: 0 0 auto; min-width: 34px; padding: 2px 6px; background: var(--accent); color: #fff; text-align: center; font-size: .76rem; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
     footer { margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
     @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -59,84 +72,376 @@
       .grid { grid-template-columns: 1fr; gap: 16px; }
       .card-info { padding: 12px 13px 14px; }
     }
+
+    .card-info { display: block; padding: 12px 14px 14px; border-top: 3px solid var(--category-color, var(--yellow)); }
+    .card h3 { margin: 0; font-size: .9rem; font-weight: 650; line-height: 1.45; }
+    .card-category { margin: 3px 0 0; color: var(--muted); font-size: .74rem; line-height: 1.4; }
+    .photo-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; text-align: left; }
+    .photo-open:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+    .sort-control { display: flex; align-items: center; gap: 8px; }
+    .sort-control label { color: var(--muted); font-size: .82rem; }
+    .sort-control select { max-width: 100%; padding: 7px 28px 7px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); color: var(--ink); font: inherit; font-size: .84rem; }
+    .section-actions { display: flex; align-items: center; gap: 14px; }
+    .photo-dialog { width: min(1180px, 94vw); max-width: none; max-height: 92vh; padding: 0; overflow: auto; border: 1px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: 0 18px 60px #0005; }
+    .photo-dialog::backdrop { background: #10252ccc; }
+    .dialog-top { display: flex; justify-content: flex-end; padding: 10px 12px 0; }
+    .dialog-close { padding: 6px 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+    .dialog-content { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr); gap: 22px; padding: 10px 22px 22px; }
+    .dialog-photo { display: block; width: 100%; max-height: 78vh; object-fit: contain; background: #e9ecea; }
+    .dialog-info h2 { margin: 0 0 14px; font-size: 1.1rem; }
+    .dialog-fields { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px 10px; margin: 0; font-size: .9rem; }
+    .dialog-fields dt { color: var(--muted); }
+    .dialog-fields dd { min-width: 0; min-height: 1.5em; margin: 0; overflow-wrap: anywhere; }
+    @media (max-width: 600px) { .section-actions { gap: 8px; } .sort-control { gap: 5px; } .sort-control select { padding-right: 18px; padding-left: 7px; } .photo-dialog { width: 96vw; } .dialog-content { grid-template-columns: 1fr; gap: 12px; padding: 8px 14px 18px; } .dialog-photo { max-height: 55vh; } .dialog-info h2 { margin-bottom: 8px; } }
+
+    .view-tabs { display: flex; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid var(--line); }
+    .view-tab { padding: 9px 16px; border: 1px solid var(--line); border-bottom: 0; background: #e6e9e6; color: var(--muted); font: inherit; font-size: .88rem; cursor: pointer; }
+    .view-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .view-tab:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+    .view-panel[hidden], .sort-control[hidden] { display: none !important; }
+    .timeline-group + .timeline-group { margin-top: 28px; }
+    .timeline-year { margin: 0 0 12px; padding: 7px 12px; border-left: 4px solid var(--yellow); background: #183b4710; font-size: 1rem; }
+    .timeline-list { margin: 0 0 0 10px; padding: 0 0 0 26px; border-left: 2px solid var(--line); list-style: none; }
+    .timeline-entry { position: relative; padding: 0 0 14px; }
+    .timeline-entry::before { position: absolute; top: 19px; left: -33px; width: 12px; height: 12px; border: 2px solid var(--accent); border-radius: 50%; background: var(--paper); content: ""; }
+    .timeline-item { display: grid; grid-template-columns: minmax(90px, .24fr) 82px minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; padding: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+    .timeline-item:hover { border-color: var(--accent); }
+    .timeline-date { color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+    .timeline-thumb { display: block; width: 82px; height: 64px; object-fit: cover; background: #e9ecea; }
+    .timeline-copy { min-width: 0; }
+    .timeline-name { display: block; font-size: .9rem; font-weight: 650; line-height: 1.45; }
+    .timeline-category { display: block; margin-top: 3px; color: var(--muted); font-size: .76rem; }
+    @media (max-width: 600px) { .view-tab { flex: 1; padding: 8px 10px; } .timeline-list { margin-left: 4px; padding-left: 18px; } .timeline-entry::before { left: -25px; } .timeline-item { grid-template-columns: 70px minmax(0, 1fr); gap: 9px; padding: 8px; } .timeline-date { grid-column: 1 / -1; } .timeline-thumb { width: 70px; height: 58px; grid-row: 2; } .timeline-copy { grid-column: 2; grid-row: 2; } }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      #export-memo{padding:9px 13px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;cursor:pointer}.map-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}.map-tools select{max-width:100%;padding:8px;font:inherit}.map-legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin:12px 0;padding:0;list-style:none;font-size:.86rem}.map-legend li{display:flex;align-items:center;gap:7px}.legend-dot{width:13px;height:13px;border-radius:50%}#archive-map{width:100%;height:min(68vh,640px);min-height:360px;border:1px solid var(--line);background:#e9ecea}.map-credit{margin:7px 0;color:var(--muted);font-size:.78rem}.map-popup{min-width:160px}.maplibregl-marker{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #17252b)}.map-popup img{display:block;width:190px;max-width:100%;height:125px;object-fit:cover;margin-bottom:6px}@media(max-width:600px){#archive-map{min-height:420px}}
+    .filter-tools{margin:0 0 18px;padding:16px;border:1px solid var(--line);background:#fff}.search-row{display:flex;align-items:center;gap:10px;margin-bottom:13px}.search-row label{font-weight:700;white-space:nowrap}.search-row input{width:min(520px,100%);padding:10px 12px;border:1px solid #89979b;border-radius:2px;font:inherit}.filter-label{display:block;margin:10px 0 6px;color:var(--muted);font-size:.82rem;font-weight:700}.filter-buttons{display:flex;flex-wrap:wrap;gap:7px}.filter-button{padding:6px 11px;border:1px solid #66777d;border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:.84rem;cursor:pointer}.filter-button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}.tag-filter-box{margin-top:10px}.tag-filter-box summary{cursor:pointer;font-weight:650}.empty-results{margin:16px 0;padding:16px;border-left:4px solid var(--orange);background:#fff}.search-hit{padding:0 .08em;background:#ffe36e;color:#182b32}.search-match-context{display:-webkit-box;margin:7px 0 0;overflow:hidden;color:var(--muted);font-size:.78rem;line-height:1.45;-webkit-box-orient:vertical;-webkit-line-clamp:2}.map-underground-note{padding:12px 14px;border-left:4px solid #2478E8;background:#eef5ff;color:var(--ink)}@media(max-width:600px){.filter-tools{padding:12px}.search-row{align-items:stretch;flex-direction:column;gap:4px}.search-row input{width:100%}.filter-button{font-size:.8rem}}
+    /* Visual identity: a field notebook shaped by station wayfinding */
+    :root {
+      --paper: #f1eee6;
+      --surface: #fffdf8;
+      --ink: #182631;
+      --muted: #647078;
+      --line: #d8d2c6;
+      --accent: #142b3a;
+      --yellow: #e0ad10;
+      --orange: #f05a28;
+      --category-context: #2478e8;
+      --category-action: #f05a28;
+      --category-information: #d5a000;
+    }
+    body {
+      background-color: var(--paper);
+      background-image: linear-gradient(90deg, #142b3a0a 1px, transparent 1px);
+      background-size: 40px 100%;
+    }
+    .page { width: min(1500px, 100%); padding-bottom: 72px; }
+    .site-header {
+      display: grid;
+      grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+      grid-template-rows: auto 1fr;
+      align-items: end;
+      column-gap: clamp(24px, 5vw, 76px);
+      row-gap: 22px;
+      min-height: 360px;
+      margin-top: 32px;
+      padding: clamp(34px, 6vw, 78px);
+      border: 1px solid #294454;
+      border-bottom: 8px solid var(--yellow);
+      background:
+        linear-gradient(135deg, transparent 0 72%, #ffffff08 72% 72.2%, transparent 72.2%),
+        linear-gradient(110deg, #102431, #1c3b4b 72%, #173342);
+      box-shadow: 0 18px 46px #142b3a20;
+    }
+    .site-header::before {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 9px;
+      background: linear-gradient(to bottom, var(--category-context) 0 34%, var(--category-action) 34% 67%, var(--category-information) 67%);
+      content: "";
+    }
+    .site-header::after {
+      top: 28px;
+      right: 28px;
+      bottom: auto;
+      width: 112px;
+      height: 34px;
+      background: linear-gradient(90deg, var(--category-context) 0 28%, transparent 28% 36%, var(--category-action) 36% 64%, transparent 64% 72%, var(--category-information) 72%);
+      opacity: .95;
+    }
+    .eyebrow { grid-column: 1 / -1; margin-bottom: 0; }
+    h1 {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: center;
+      max-width: none;
+      font-size: clamp(2.35rem, 4.5vw, 4rem);
+      white-space: nowrap;
+      font-weight: 750;
+      letter-spacing: .035em;
+      line-height: 1.12;
+    }
+    .topic {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: center;
+      max-width: 760px;
+      margin: 0;
+      padding: 22px 24px;
+      border: 1px solid #ffffff30;
+      border-top: 4px solid var(--category-action);
+      background: #07192370;
+      color: #fff;
+      font-size: clamp(1rem, 1.6vw, 1.28rem);
+      line-height: 1.9;
+      box-shadow: 0 10px 28px #07192325;
+    }
+    .topic-label { color: #f5ca58; letter-spacing: .14em; }
+    .section-head { margin-top: 48px; padding-bottom: 11px; border-bottom: 1px solid var(--line); }
+    .section-head h2 { display: flex; align-items: center; gap: 12px; font-size: 1.06rem; letter-spacing: .04em; }
+    #classification-heading::before, #archive-heading::before {
+      color: var(--category-action);
+      font: 700 .72rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .08em;
+    }
+    #classification-heading::before { content: "01"; }
+    #archive-heading::before { content: "02"; }
+    .category-card {
+      position: relative;
+      overflow: hidden;
+      padding: 22px 22px 20px;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--category-context);
+      background: var(--surface);
+      box-shadow: 0 8px 22px #142b3a0c;
+    }
+    .category-card:nth-child(2) { border-top-color: var(--category-action); }
+    .category-card:nth-child(3) { border-top-color: var(--category-information); }
+    .category-card h3 { margin-bottom: 10px; font-size: 1.02rem; }
+    .category-card p { line-height: 1.8; }
+    .section-actions { align-items: center; }
+    .count { padding: 5px 9px; border: 1px solid var(--line); background: var(--surface); }
+    #export-memo { border: 0; border-bottom: 3px solid var(--category-information); background: var(--accent); }
+    .filter-tools { border-left: 5px solid var(--category-context); background: var(--surface); box-shadow: 0 8px 22px #142b3a0b; }
+    .filter-button { border-radius: 2px; border-color: #b7b9b4; }
+    .filter-button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); }
+    #category-filters .filter-button:nth-child(2)[aria-pressed="true"] { border-color: var(--category-context); background: var(--category-context); }
+    #category-filters .filter-button:nth-child(3)[aria-pressed="true"] { border-color: var(--category-action); background: var(--category-action); }
+    #category-filters .filter-button:nth-child(4)[aria-pressed="true"] { border-color: var(--category-information); background: var(--category-information); color: #182631; }
+    #tag-filters .filter-button[aria-pressed="true"], #empty-tag-list .filter-button[aria-pressed="true"] { border-color: var(--category-information); background: #f7e7a9; color: #182631; }
+    .view-tabs { gap: 5px; margin-bottom: 0; border-bottom: 1px solid var(--line); }
+    .view-tab { border: 1px solid transparent; border-bottom: 0; background: #e6e2d8; }
+    .view-tab[aria-selected="true"] { border-color: var(--line); border-bottom: 3px solid var(--category-action); background: var(--surface); }
+    .card { border-color: #cfc9bd; background: var(--surface); box-shadow: 0 9px 26px #142b3a12; transition: transform .18s ease, box-shadow .18s ease; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 15px 32px #142b3a20; }
+    .card-info { border-top-width: 4px; }
+    .card-category { display: inline-block; margin: 8px 0 0; padding: 2px 8px; border-left: 3px solid var(--category-color); background: #f2efe8; color: var(--muted); font-size: .78rem; }
+    .timeline-year { color: var(--accent); }
+    .timeline-item { border-color: var(--line); background: var(--surface); }
+    #archive-map { border-color: #c9c3b7; box-shadow: 0 8px 22px #142b3a12; }
+    .map-underground-note { border-left-color: var(--category-context); background: #e9f1fb; }
+    footer { letter-spacing: .08em; }
+    @media (max-width: 760px) {
+      .site-header { min-height: 0; grid-template-columns: 1fr; grid-template-rows: auto auto auto; row-gap: 18px; padding: 34px 24px 28px 30px; }
+      .eyebrow { grid-column: 1; grid-row: 1; }
+      h1 { grid-column: 1; grid-row: 2; max-width: none; font-size: clamp(2rem, 10.5vw, 3.5rem); line-height: 1.05; }
+      .topic { grid-column: 1; grid-row: 3; padding: 16px 17px; font-size: 1rem; }
+      .site-header::after { top: 20px; right: 18px; width: 72px; height: 22px; }
+      .section-head { margin-top: 34px; }
+      .section-actions { flex-wrap: wrap; justify-content: flex-end; }
+    }
+    @media (max-width: 600px) {
+      .page { padding-bottom: 42px; }
+      .site-header { margin-top: 16px; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .section-actions { width: 100%; justify-content: flex-start; }
+      #export-memo { font-size: .82rem; }
+      .category-card { padding: 17px 17px 15px; }
+      .view-tab { flex: 1; padding: 8px 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
   </style>
 </head>
 <body>
   <main class="page">
     <header class="site-header">
       <p class="eyebrow">写真の記録</p>
-      <h1>アーカイブサイト</h1>
-      <p class="topic"><span class="topic-label">いま気になっていること</span>京都に観光客が多いのはなぜなのか</p>
+      <h1>アーカイブ<br>サイト</h1>
+      <p class="topic"><span class="topic-label">問い</span>駅や地下街の案内表示で、周囲の空間になじませるものと、目立ちやすさや行動を優先するものとでは、設置場所や色・形・情報量にどんな違いがあるのか？</p>
     </header>
+
+    <section aria-labelledby="classification-heading">
+      <div class="section-head"><h2 id="classification-heading">分類について</h2></div>
+      <div class="category-grid"><article class="category-card"><h3>設置位置と背景</h3><p>表示が床・壁・柱・天井のどこに置かれ、周囲の空間や素材とどう見え合うかを見る。</p></article><article class="category-card"><h3>目立たせ方と誘導</h3><p>色・光・形・矢印などが人の注意を引き、進路や行動をどう促すかを見る。</p></article><article class="category-card"><h3>情報の伝え方</h3><p>文字・図記号・地図・一覧などの量や組み合わせで、行き先や施設情報をどう伝えるかを見る。</p></article></div>
+    </section>
 
     <section aria-labelledby="archive-heading">
       <div class="section-head">
-        <h2 id="archive-heading">写真アーカイブ</h2>
-        <span class="count" id="item-count" aria-live="polite"></span>
+        <h2 id="archive-heading">資料の一覧</h2>
+        <div class="section-actions"><label class="sort-control" id="grid-sort-control"><span>並び順</span><select id="sort-order"><option value="date">いつの順</option><option value="name">名前順</option><option value="category">分類順</option></select></label><span class="count" id="item-count" aria-live="polite"></span><button type="button" id="export-memo">座標を含む memo.md を書き出す</button></div>
       </div>
-      <div class="grid" id="archive-grid"></div>
+      <div class="filter-tools" aria-label="資料を検索・絞り込み">
+        <div class="search-row"><label for="archive-search">キーワード</label><input id="archive-search" type="search" placeholder="名前・メモ・場所・タグ・分類" autocomplete="off"><button type="button" class="filter-button" id="clear-filters">絞り込みを解除</button></div>
+        <span class="filter-label">分類</span><div class="filter-buttons" id="category-filters"></div>
+        <details class="tag-filter-box"><summary>タグで絞り込む</summary><span class="filter-label">選んだタグをすべて含む資料を表示します</span><div class="filter-buttons" id="tag-filters"></div></details>
+      </div>
+      <p id="empty-results" class="empty-results" hidden>見つかりませんでした</p>
+      <div id="empty-tags" hidden><span class="filter-label">タグから探す</span><div class="filter-buttons" id="empty-tag-list"></div></div>
+            <div class="view-tabs" role="tablist" aria-label="表示方法"><button class="view-tab" id="grid-tab" type="button" role="tab" aria-selected="true" aria-controls="grid-panel">グリッド</button><button class="view-tab" id="timeline-tab" type="button" role="tab" aria-selected="false" aria-controls="timeline-panel">時系列</button><button class="view-tab" id="map-tab" type="button" role="tab" aria-selected="false" aria-controls="map-panel">地図</button></div>
+      <div class="view-panel" id="grid-panel" role="tabpanel" aria-labelledby="grid-tab"><div class="grid" id="archive-grid"></div></div>
+      <div class="view-panel" id="timeline-panel" role="tabpanel" aria-labelledby="timeline-tab" hidden><div class="timeline" id="timeline-content"></div></div>
+      <div class="view-panel" id="map-panel" role="tabpanel" aria-labelledby="map-tab" hidden><div class="map-tools"><label for="map-photo-select">場所を記録する写真</label><select id="map-photo-select"></select><span id="map-status" aria-live="polite"></span></div><p class="map-underground-note"><strong>地下の位置について:</strong> 16〜39の写真は京都ポルタ地下で撮影されています。地図は地上から見た平面図なので、ピンは地下階や通路を表しません。写真の位置が不確かな場合は、正確な場所として無理に記録せず「京都ポルタ地下」の範囲として扱ってください。</p><ul class="map-legend" id="map-legend" aria-label="分類ごとのピンの色"></ul><div id="archive-map" aria-label="資料の場所を示す地図"></div><p class="map-credit">地図データ: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · OpenMapTiles · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p></div>
     </section>
+
+    <dialog class="photo-dialog" id="photo-dialog" aria-label="写真の項目">
+      <div class="dialog-top"><button class="dialog-close" id="dialog-close" type="button">閉じる</button></div>
+      <div class="dialog-content"><img class="dialog-photo" id="dialog-photo" src="" alt=""><div class="dialog-info"><h2 id="dialog-title"></h2><dl class="dialog-fields" id="dialog-fields"></dl></div></div>
+    </dialog>
     <footer>アーカイブサイト</footer>
   </main>
   <script>
-    const photos = [
-      ["京都駅のバス乗り場表示", "バス乗り場を示す床の表示"],
-      ["バス・タクシー乗り場", "バスとタクシーの乗り場を示す床の表示"],
-      ["駅構内の床案内", "駅構内の通路と床の案内表示"],
-      ["避難口の床サイン", "床に設置された避難口のサイン"],
-      ["点字ブロック", "駅構内の点字ブロック"],
-      ["駅構内の案内板", "駅構内の案内板とエスカレーター"],
-      ["バス乗り場の床表示", "床に表示されたバス乗り場の案内"],
-      ["駅構内の案内表示", "駅構内の案内表示"],
-      ["バス乗り場の案内", "屋外のバス乗り場案内"],
-      ["市バスのりば D1", "市バスのりばを示す案内板"],
-      ["バスの発車予定時刻", "バスの発車予定時刻を表示する案内板"],
-      ["地下鉄の案内", "地下鉄の駅と路線を案内する表示"],
-      ["バスのりば C6", "床に表示されたバスのりば案内"],
-      ["バスのりば C6", "床に表示された比叡山方面の案内"],
-      ["市バス系統の案内", "市バス系統を案内する掲示板"],
-      ["トイレの案内表示", "トイレと多目的トイレの案内表示"],
-      ["多目的トイレの案内", "多目的トイレを示す表示"],
-      ["免税カウンターの案内", "免税カウンターを案内する表示"],
-      ["インフォメーション", "駅構内のインフォメーション案内"],
-      ["レストラン街の床案内", "レストラン街を示す床のイラスト"],
-      ["京都ポルタのフロアマップ", "京都ポルタのフロアマップ"],
-      ["京都駅北口の案内図", "京都駅北口の案内図とバスのりば案内"],
-      ["駅構内の方向案内", "地下鉄やトイレなどを示す天井の案内板"],
-      ["免税カウンターへの案内", "免税カウンターへの方向を示す床の表示"],
-      ["駅構内の時刻表示", "駅構内に設置された時刻表示"],
-      ["免税カウンターのフロア案内", "免税カウンターへの経路を示す床の案内図"],
-      ["ATMの表示", "ATMを示す表示"],
-      ["レストラン・カフェ案内", "レストランとカフェの案内板"],
-      ["AEDの表示", "AED設置場所を示す案内"],
-      ["館内の案内表示", "館内設備を示す案内表示"],
-      ["避難経路図", "避難経路を示す館内図"],
-      ["駅構内の階段", "案内デザインが施された駅構内の階段"],
-      ["レストランの案内", "レストランを案内する掲示"],
-      ["レストラン・カフェの一覧", "レストランとカフェの店舗案内板"],
-      ["バスターミナルの案内", "バスターミナルとエレベーターの方向案内"],
-      ["駅構内の案内板", "階段付近の案内表示"],
-      ["駅弁・総菜売場の案内", "駅弁と総菜売場を示す床の案内"],
-      ["駅構内の方向案内", "地下鉄やトイレの方向を示す案内板"],
-      ["ごみ分別の案内", "ごみの分別方法を示す表示"],
-      ["鉄道・地下鉄・バスの案内", "鉄道、地下鉄、バスを示す案内表示"]
-    ];
-
+    const records = [{"filename":"01.jpg","名前":"バスのりば床面サイン","いつ":"2026/11/29","どこで":"京都駅","分類":"目立たせ方と誘導","タグ":"床面表示、矢印、乗車案内","メモ":"","緯度・経度":"34.986807, 135.758621"},{"filename":"02.jpg","名前":"バス・タクシー乗車位置の床表示","いつ":"2026/11/29","どこで":"京都駅","分類":"目立たせ方と誘導","タグ":"床面表示、乗車案内","メモ":"","緯度・経度":"34.986807, 135.758646"},{"filename":"03.jpg","名前":"通路の色分け誘導ライン","いつ":"2026/11/29","どこで":"京都駅","分類":"目立たせ方と誘導","タグ":"床面表示、矢印、通路、歩行誘導","メモ":"","緯度・経度":"34.986766, 135.758735"},{"filename":"04.jpg","名前":"床面の出口案内灯","いつ":"2026/11/29","どこで":"京都駅","分類":"目立たせ方と誘導","タグ":"床面表示、ピクトグラム、矢印、避難誘導","メモ":"","緯度・経度":"34.986817, 135.758594"},{"filename":"05.jpg","名前":"点字ブロックと床の案内灯","いつ":"2026/11/29","どこで":"京都駅","分類":"目立たせ方と誘導","タグ":"床面表示、点字ブロック、通路、歩行誘導","メモ":"","緯度・経度":"34.986810, 135.758594"},{"filename":"06.jpg","名前":"大空間の吊り下げ方向案内","いつ":"2026/11/29","どこで":"京都駅","分類":"情報の伝え方","タグ":"吊り看板、矢印、方向案内","メモ":"","緯度・経度":"34.986810, 135.758673"},{"filename":"07.jpg","名前":"バス・タクシーの床面乗り場表示","いつ":"2026/11/29","どこで":"京都駅","分類":"目立たせ方と誘導","タグ":"床面表示、路線記号、乗車案内","メモ":"","緯度・経度":"34.986762, 135.758748"},{"filename":"08.jpg","名前":"南北自由通路の総合案内板","いつ":"2026/11/29","どこで":"京都駅","分類":"情報の伝え方","タグ":"看板、ピクトグラム、方向案内","メモ":"","緯度・経度":"34.986749, 135.758592"},{"filename":"09.jpg","名前":"屋外バス案内の立て看板","いつ":"2026/11/29","どこで":"京都駅","分類":"情報の伝え方","タグ":"看板、乗車案内","メモ":"","緯度・経度":"34.986477, 135.759087"},{"filename":"10.jpg","名前":"D1のりば吊り下げ案内","いつ":"2026/11/29","どこで":"京都駅","分類":"情報の伝え方","タグ":"看板、乗車案内","メモ":"","緯度・経度":"34.986553, 135.759133"},{"filename":"11.jpg","名前":"バスの発車予定時刻表示","いつ":"2026/11/29","どこで":"京都駅","分類":"情報の伝え方","タグ":"電子表示、乗車案内","メモ":"","緯度・経度":"34.986653, 135.758248"},{"filename":"12.jpg","名前":"地下鉄利用を案内するデジタル表示","いつ":"2026/11/29","どこで":"京都駅","分類":"情報の伝え方","タグ":"電子表示、路線図、交通案内","メモ":"","緯度・経度":"34.986615, 135.759132"},{"filename":"13.jpg","名前":"C6方面の床面誘導ライン","いつ":"2026/11/29","どこで":"京都駅","分類":"目立たせ方と誘導","タグ":"床面表示、矢印、歩行誘導","メモ":"","緯度・経度":"34.986459, 135.758646"},{"filename":"14.jpg","名前":"バス方面の床面誘導ライン","いつ":"2026/11/29","どこで":"京都駅","分類":"目立たせ方と誘導","タグ":"床面表示、黒、白、矢印、歩行誘導","メモ":"","緯度・経度":"34.986457, 135.758713"},{"filename":"15.jpg","名前":"市バス系統の案内板","いつ":"2026/11/29","どこで":"京都駅","分類":"情報の伝え方","タグ":"壁面表示、路線図","メモ":"","緯度・経度":"34.986441, 135.758854"},{"filename":"16.jpg","名前":"トイレ・施設案内の吊り看板","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"設置位置と背景","タグ":"看板、ピクトグラム、施設案内","メモ":"","緯度・経度":"34.986904, 135.758518"},{"filename":"17.jpg","名前":"壁面のトイレ案内表示","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"設置位置と背景","タグ":"壁面表示、ピクトグラム、施設案内","メモ":"","緯度・経度":"34.986885, 135.758478"},{"filename":"18.jpg","名前":"柱の免税カウンター案内","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"柱面表示、ピクトグラム","メモ":"","緯度・経度":"34.986822, 135.758467"},{"filename":"19.jpg","名前":"AIインフォメーションの案内表示","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"柱面表示、案内所、施設案内","メモ":"","緯度・経度":"34.986785, 135.758679"},{"filename":"20.jpg","名前":"ポルタダイニングの床面案内","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"床面表示、飲食、店舗案内","メモ":"","緯度・経度":"34.986789, 135.758657"},{"filename":"21.jpg","名前":"ポルタ館内マップ","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"情報の伝え方","タグ":"壁面表示、地図、位置確認","メモ":"","緯度・経度":"34.986756, 135.758493"},{"filename":"22.jpg","名前":"京都駅北口広場の案内図","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"情報の伝え方","タグ":"壁面表示、路線図","メモ":"","緯度・経度":"34.986506, 135.758518"},{"filename":"23.jpg","名前":"東西エリアの吊り下げ案内","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"情報の伝え方","タグ":"看板、矢印、施設案内","メモ":"","緯度・経度":"34.986825, 135.758547"},{"filename":"24.jpg","名前":"免税カウンターへの床面案内","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"床面表示、矢印","メモ":"","緯度・経度":"34.986843, 135.758522"},{"filename":"25.jpg","名前":"時計とエリア方向案内","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"看板、矢印、方向案内","メモ":"","緯度・経度":"34.986811, 135.758513"},{"filename":"26.jpg","名前":"免税カウンターへの床面マップ","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"床面表示、地図、矢印、位置確認","メモ":"","緯度・経度":"34.986849, 135.758545"},{"filename":"27.jpg","名前":"壁面のATMサイン","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"壁面表示、設備案内、施設案内","メモ":"","緯度・経度":"34.986884, 135.758631"},{"filename":"28.jpg","名前":"レストラン・カフェ案内板","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"情報の伝え方","タグ":"壁面表示、店舗一覧","メモ":"","緯度・経度":"34.986852, 135.758771"},{"filename":"29.jpg","名前":"自立型AED案内","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"看板、設備案内","メモ":"","緯度・経度":"34.986858, 135.758748"},{"filename":"30.jpg","名前":"壁面のバス・地下鉄・JR案内灯","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"壁面表示、交通機関","メモ":"","緯度・経度":"34.986850, 135.758755"},{"filename":"31.jpg","名前":"避難経路図","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"情報の伝え方","タグ":"壁面表示、地図、避難誘導","メモ":"","緯度・経度":"34.986849, 135.758730"},{"filename":"32.jpg","名前":"階段の大きな文字と床誘導","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"設置位置と背景","タグ":"床面表示、歩行誘導","メモ":"","緯度・経度":"34.986910, 135.758685"},{"filename":"33.jpg","名前":"ポルタの口コミ案内","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"情報の伝え方","タグ":"柱面表示、店舗案内","メモ":"","緯度・経度":"34.986906, 135.758677"},{"filename":"34.jpg","名前":"レストラン・カフェ店舗一覧","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"情報の伝え方","タグ":"壁面表示、店舗一覧","メモ":"","緯度・経度":"34.986903, 135.758671"},{"filename":"35.jpg","名前":"天井梁に沿う吊り下げ案内","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"設置位置と背景","タグ":"看板、矢印、施設案内","メモ":"","緯度・経度":"34.986910, 135.758612"},{"filename":"36.jpg","名前":"階段前の交通・施設方向案内","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"看板、矢印、方向案内","メモ":"","緯度・経度":"34.986906, 135.758656"},{"filename":"37.jpg","名前":"駅ビル2階の弁当・総菜床面広告","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"床面表示、飲食、店舗案内","メモ":"","緯度・経度":"34.986884, 135.758650"},{"filename":"38.jpg","名前":"通路の吊り下げ方向案内","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"設置位置と背景","タグ":"看板、矢印、方向案内","メモ":"","緯度・経度":"34.986906, 135.758660"},{"filename":"39.jpg","名前":"ごみ分別表示のある回収カウンター","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"設置位置と背景","タグ":"分別表示、ピクトグラム","メモ":"","緯度・経度":"34.986839, 135.758747"},{"filename":"40.jpg","名前":"交通機関の発光ピクトグラム","いつ":"2026/12/05","どこで":"京都ポルタ","分類":"目立たせ方と誘導","タグ":"壁面表示、ピクトグラム、交通機関","メモ":"","緯度・経度":"34.986967, 135.759307"}];
+    const categoryOrder = ["設置位置と背景","目立たせ方と誘導","情報の伝え方"];
+    const categoryColors = {"設置位置と背景":"#2478E8","目立たせ方と誘導":"#F05A28","情報の伝え方":"#D5A000"};
+    const fields = ["名前", "いつ", "どこで", "分類", "タグ"];
     const grid = document.getElementById("archive-grid");
-    grid.innerHTML = photos.map(([name, alt], index) => {
-      const number = String(index + 1).padStart(2, "0");
-      return `<article class="card">
-        <figure>
-          <img src="images/${number}.jpg" alt="${alt}" loading="lazy"${index === 0 ? ' fetchpriority="high"' : ""}>
-          <figcaption class="card-info">
-            <div><h3>${name}</h3><p class="words">(ここに言葉)</p></div>
-            <span class="number">${number}</span>
-          </figcaption>
-        </figure>
-      </article>`;
-    }).join("");
-    document.getElementById("item-count").textContent = `${photos.length}件`;
+    const timeline = document.getElementById("timeline-content");
+    const sortOrder = document.getElementById("sort-order");
+    const dialog = document.getElementById("photo-dialog");
+    const collator = new Intl.Collator("ja", { numeric: true, sensitivity: "base" });
+    const esc = (value) => String(value ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+    const dateParts = (value) => { const text = String(value || "").trim(); if (!text || text === "不明") return null; let m = text.match(/^(\d{4})(?:[\/-](\d{1,2})(?:[\/-](\d{1,2}))?)?$/); if (!m) m = text.match(/^(\d{4})年(?:\s*(\d{1,2})月(?:\s*(\d{1,2})日?)?)?$/); if (!m) return null; const year = Number(m[1]), month = Number(m[2] || 1), day = Number(m[3] || 1); if (month < 1 || month > 12 || day < 1 || day > 31) return null; return { year, key: year * 10000 + month * 100 + day }; };
+    const compareDates = (a, b) => { const da = dateParts(a["いつ"]), db = dateParts(b["いつ"]); if (!da) return db ? 1 : 0; if (!db) return -1; return da.key - db.key; };
+    const sortRecords = (mode) => records.map((item, index) => ({ item, index })).sort((a, b) => { let result = 0; if (mode === "date") result = compareDates(a.item, b.item); else if (mode === "name") result = !a.item["名前"] ? (b.item["名前"] ? 1 : 0) : (!b.item["名前"] ? -1 : collator.compare(a.item["名前"], b.item["名前"])); else { const ia = categoryOrder.indexOf(a.item["分類"]), ib = categoryOrder.indexOf(b.item["分類"]); result = ia < 0 ? (ib < 0 ? 0 : 1) : (ib < 0 ? -1 : ia - ib); } return result || a.index - b.index; });
+    const openPhoto = (item) => { document.getElementById("dialog-photo").src = "images/" + item.filename; document.getElementById("dialog-photo").alt = item["名前"] || item.filename; document.getElementById("dialog-title").textContent = item.filename; document.getElementById("dialog-fields").innerHTML = fields.map((field) => "<dt>" + esc(field) + "</dt><dd>" + esc(item[field]) + "</dd>").join(""); dialog.showModal(); };
+    const bindPhotoButtons = (container, ordered) => container.querySelectorAll("[data-photo-index]").forEach((button) => button.addEventListener("click", () => openPhoto(ordered[Number(button.dataset.photoIndex)])));
+    const renderGrid = () => { const ordered = sortRecords(sortOrder.value); grid.innerHTML = ordered.map(({ item, index }) => "<article class=\"card\" style=\"--category-color:" + (categoryColors[item["分類"]] || "#efc54f") + "\"><button class=\"photo-open\" type=\"button\" data-photo-index=\"" + index + "\" aria-label=\"" + esc(item["名前"] || item.filename) + "\"><img src=\"images/" + esc(item.filename) + "\" alt=\"\" loading=\"lazy\"></button><div class=\"card-info\"><h3>" + esc(item["名前"]) + "</h3><p class=\"card-category\">" + esc(item["分類"]) + "</p></div></article>").join(""); bindPhotoButtons(grid, ordered.map((entry) => entry.item)); };
+    const renderTimeline = () => { const ordered = records.map((item, index) => ({ item, index })).sort((a, b) => compareDates(a.item, b.item) || a.index - b.index); const groups = new Map(); for (const entry of ordered) { const date = dateParts(entry.item["いつ"]), label = date ? date.year + "年" : "いつか不明"; if (!groups.has(label)) groups.set(label, []); groups.get(label).push(entry); } timeline.innerHTML = Array.from(groups, ([label, entries]) => "<section class=\"timeline-group\"><h3 class=\"timeline-year\">" + esc(label) + "</h3><ol class=\"timeline-list\">" + entries.map(({ item, index }) => "<li class=\"timeline-entry\"><button class=\"timeline-item\" type=\"button\" data-photo-index=\"" + index + "\" aria-label=\"" + esc(item["名前"] || item.filename) + "\"><span class=\"timeline-date\">" + esc(item["いつ"]) + "</span><img class=\"timeline-thumb\" src=\"images/" + esc(item.filename) + "\" alt=\"\" loading=\"lazy\"><span class=\"timeline-copy\"><span class=\"timeline-name\">" + esc(item["名前"]) + "</span><span class=\"timeline-category\">" + esc(item["分類"]) + "</span></span></button></li>").join("") + "</ol></section>").join(""); bindPhotoButtons(timeline, ordered.map((entry) => entry.item)); };
+    const setView = (view) => { for (const key of ["grid","timeline","map"]) { document.getElementById(key+"-panel").hidden=key!==view; document.getElementById(key+"-tab").setAttribute("aria-selected",String(key===view)); } document.getElementById("grid-sort-control").hidden=view!=="grid"; if(view==="map") window.dispatchEvent(new Event("archive-map-visible")); };
+    document.getElementById("grid-tab").addEventListener("click",()=>setView("grid"));
+    document.getElementById("timeline-tab").addEventListener("click",()=>setView("timeline"));
+    document.getElementById("map-tab").addEventListener("click",()=>setView("map"));
+    sortOrder.addEventListener("change", renderGrid);
+    document.getElementById("dialog-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    document.getElementById("item-count").textContent = records.length + "件";
+    renderGrid(); renderTimeline();
   </script>
+
+  <script>
+  (() => {
+    const colors={"設置位置と背景":"#2478E8","目立たせ方と誘導":"#F05A28","情報の伝え方":"#D5A000"}, key="archive-map-coordinates-v1";
+    const status=document.getElementById("map-status"), select=document.getElementById("map-photo-select");
+    let places={};
+    const valid=v=>Array.isArray(v)&&v.length===2&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[0])<=180&&Math.abs(v[1])<=90;
+    const parseCoordinates=value=>{if(Array.isArray(value))return valid(value)?value:null;const parts=String(value||"").split(/[，,\s]+/).filter(Boolean).map(Number);return parts.length===2&&parts.every(Number.isFinite)?[parts[1],parts[0]]:null};
+    for(const item of records){const embedded=parseCoordinates(item["緯度・経度"]);if(valid(embedded))places[item.filename]=embedded;}
+    try{const saved=JSON.parse(localStorage.getItem(key)||"{}");for(const [filename,xy] of Object.entries(saved))if(records.some(item=>item.filename===filename)&&valid(xy))places[filename]=xy;}catch(_){}
+    for(const item of records){const o=document.createElement("option");o.value=item.filename;o.textContent=item.filename+" — "+(item["名前"]||"");select.append(o)}
+    document.getElementById("map-legend").innerHTML=categoryOrder.map(c=>'<li><span class="legend-dot" style="background:'+colors[c]+'"></span>'+c+'</li>').join("");
+    const save=()=>{try{localStorage.setItem(key,JSON.stringify(places));status.textContent=selected+" の場所をこのブラウザーに保存しました。"}catch(_){status.textContent="保存に失敗しました。このブラウザーの設定を確認してください。"}};
+    const memo=()=>{const lines=["# 資料アーカイブ メモ","## 分類"];for(const c of categoryOrder){const card=[...document.querySelectorAll(".category-card")].find(x=>x.querySelector("h3")?.textContent===c);lines.push("- 分類名:"+c,"- どういうものか:"+(card?.querySelector("p")?.textContent||""))}lines.push("## 写真の記録");for(const item of records){const xy=places[item.filename];const coord=valid(xy)?xy[1].toFixed(6)+", "+xy[0].toFixed(6):"";lines.push("### "+item.filename,"- 名前:"+(item["名前"]||""),"- いつ:"+(item["いつ"]||""),"- どこで:"+(item["どこで"]||""),"- 分類:"+(item["分類"]||""),"- タグ:"+(item["タグ"]||""),"- メモ:"+(item["メモ"]||""),"- 緯度・経度:"+coord)}return lines.join("\n")+"\n"};
+    document.getElementById("export-memo").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([memo()],{type:"text/markdown;charset=utf-8"}));a.download="memo.md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+    let map=null, markers=[], initialized=false, selected=select.value;
+    select.addEventListener("change",()=>{selected=select.value;status.textContent=selected+" の場所を地図上でクリックして記録します。"});
+    const redraw=()=>{if(!map)return;for(const m of markers)m.remove();markers=[];for(const item of records.filter(x=>!window.archiveVisibleFiles||window.archiveVisibleFiles.has(x.filename))){const xy=places[item.filename];if(!valid(xy))continue;const pop=new maplibregl.Popup({offset:18}).setHTML('<div class="map-popup"><img src="images/'+encodeURIComponent(item.filename)+'" alt=""><strong>'+(window.archiveHighlightSearch?window.archiveHighlightSearch(item["名前"]||item.filename):esc(item["名前"]||item.filename))+'</strong><br><small>'+(window.archiveHighlightSearch?window.archiveHighlightSearch(item["分類"]||""):esc(item["分類"]||""))+" · "+(window.archiveHighlightSearch?window.archiveHighlightSearch(item["タグ"]||""):esc(item["タグ"]||""))+'</small></div>');markers.push(new maplibregl.Marker({color:colors[item["分類"]]||"#59666b"}).setLngLat(xy).setPopup(pop).addTo(map))}};
+    const init=async()=>{if(initialized){setTimeout(()=>map.resize(),60);return}initialized=true;status.textContent="地図を読み込んでいます…";try{window.maplibregl=await import("https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs");map=new maplibregl.Map({container:"archive-map",style:"https://tiles.openfreemap.org/styles/bright",center:[135.7588,34.9858],zoom:13,attributionControl:true});map.addControl(new maplibregl.NavigationControl(),"top-right");map.on("load",()=>{redraw();status.textContent="地図上のピンを押すと、写真と名前が表示されます。"});map.on("click",e=>{if(!selected)return;places[selected]=[e.lngLat.lng,e.lngLat.lat];save();redraw()})}catch(_){status.textContent="地図を読み込めません。インターネット接続を確認して再度お試しください。";initialized=false}};
+    window.addEventListener("archive-map-visible",init); window.addEventListener("archive-filter-change",redraw);
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const search=document.getElementById("archive-search");
+    const categoryBox=document.getElementById("category-filters");
+    const tagBox=document.getElementById("tag-filters");
+    const emptyTags=document.getElementById("empty-tag-list");
+    const emptyMessage=document.getElementById("empty-results");
+    const emptyTagWrap=document.getElementById("empty-tags");
+    const count=document.getElementById("item-count");
+    const tagSet=new Set();
+    let category="";
+    const norm=value=>Array.from(String(value||"").normalize("NFKC").toLowerCase(),ch=>{
+      const code=ch.codePointAt(0);
+      return code>=0x3041&&code<=0x3096?String.fromCodePoint(code+0x60):ch;
+    }).join("");
+    const terms=()=>norm(search.value).trim().split(/\s+/).filter(Boolean);
+    const tagsOf=item=>String(item["タグ"]||"").split(/[,、]/).map(x=>x.trim()).filter(Boolean);
+    const allTags=Array.from(new Set(records.flatMap(tagsOf))).sort(new Intl.Collator("ja").compare);
+    const matches=item=>{
+      if(category&&item["分類"]!==category)return false;
+      const tags=tagsOf(item);
+      if(Array.from(tagSet).some(tag=>!tags.includes(tag)))return false;
+      const q=terms();
+      if(q.length){
+        const content=norm(["名前","メモ","どこで","タグ","分類"].map(k=>item[k]||"").join(" "));
+        if(!q.every(term=>content.includes(term)))return false;
+      }
+      return true;
+    };
+    const matched=()=>records.map((item,index)=>({item,index})).filter(x=>matches(x.item));
+    const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const highlightMarkup=value=>{
+      const text=String(value||""),q=terms();
+      if(!q.length)return escapeHTML(text);
+      let offset=0;
+      const segments=typeof Intl.Segmenter==="function"
+        ?Array.from(new Intl.Segmenter("ja",{granularity:"grapheme"}).segment(text),x=>({s:x.segment,start:x.index,end:x.index+x.segment.length}))
+        :Array.from(text,s=>{const start=offset;offset+=s.length;return{s,start,end:offset};});
+      const chars=[];
+      for(const seg of segments)for(const ch of norm(seg.s))chars.push({ch,start:seg.start,end:seg.end});
+      const ranges=[];
+      for(const term of q){const needle=Array.from(term);for(let i=0;i<=chars.length-needle.length;i++){if(needle.every((ch,j)=>chars[i+j].ch===ch))ranges.push([chars[i].start,chars[i+needle.length-1].end]);}}
+      if(!ranges.length)return escapeHTML(text);
+      ranges.sort((a,b)=>a[0]-b[0]);const merged=[];
+      for(const range of ranges){const last=merged[merged.length-1];if(last&&range[0]<=last[1])last[1]=Math.max(last[1],range[1]);else merged.push(range.slice());}
+      let out="",cursor=0;
+      for(const [start,end] of merged){out+=escapeHTML(text.slice(cursor,start))+"<mark class=\"search-hit\">"+escapeHTML(text.slice(start,end))+"</mark>";cursor=end;}
+      return out+escapeHTML(text.slice(cursor));
+    };
+    const setHighlight=(element,value)=>{element.innerHTML=highlightMarkup(value);};
+    const button=(label,pressed,action)=>{
+      const b=document.createElement("button");b.type="button";b.className="filter-button";b.textContent=label;b.setAttribute("aria-pressed",String(pressed));b.addEventListener("click",action);return b;
+    };
+    window.archiveHighlightSearch=value=>highlightMarkup(value);
+    const renderButtons=()=>{
+      categoryBox.replaceChildren(button("すべて",!category,()=>{category="";apply();renderButtons();}));
+      for(const name of categoryOrder)categoryBox.append(button(name,category===name,()=>{category=category===name?"":name;apply();renderButtons();}));
+      const fill=box=>box.replaceChildren(...allTags.map(tag=>button(tag,tagSet.has(tag),()=>{tagSet.has(tag)?tagSet.delete(tag):tagSet.add(tag);apply();renderButtons();})));
+      fill(tagBox);fill(emptyTags);
+    };
+    const apply=()=>{
+      const results=matched(),indices=new Set(results.map(x=>x.index));
+      window.archiveVisibleFiles=new Set(results.map(x=>x.item.filename));
+      renderGrid();renderTimeline();
+      document.querySelectorAll("#archive-grid .card").forEach(card=>{
+        const b=card.querySelector("[data-photo-index]"),index=Number(b.dataset.photoIndex),item=records[index];
+        card.hidden=!indices.has(index);
+        if(!card.hidden){
+          setHighlight(card.querySelector("h3"),item["名前"]||"");
+          setHighlight(card.querySelector(".card-category"),item["分類"]||"");
+          card.querySelector(".search-match-context")?.remove();
+          if(terms().length){
+            const parts=[["どこで","場所"],["タグ","タグ"],["メモ","メモ"]].filter(([key])=>terms().some(t=>norm(item[key]||"").includes(t)));
+            if(parts.length){const p=document.createElement("p");p.className="search-match-context";p.innerHTML=parts.map(([key,label])=>"<span>"+label+": "+highlightMarkup(item[key]||"")+"</span>").join(" · ");card.querySelector(".card-info").append(p);}
+          }
+        }
+      });
+      document.querySelectorAll("#timeline-content .timeline-entry").forEach(entry=>{
+        const b=entry.querySelector("[data-photo-index]"),index=Number(b.dataset.photoIndex),item=records[index];
+        entry.hidden=!indices.has(index);
+        if(!entry.hidden){setHighlight(entry.querySelector(".timeline-name"),item["名前"]||"");setHighlight(entry.querySelector(".timeline-category"),item["分類"]||"");entry.querySelector(".search-match-context")?.remove();if(terms().length){const parts=[["どこで","場所"],["タグ","タグ"],["メモ","メモ"]].filter(([key])=>terms().some(t=>norm(item[key]||"").includes(t)));if(parts.length){const p=document.createElement("span");p.className="search-match-context";p.innerHTML=parts.map(([key,label])=>"<span>"+label+": "+highlightMarkup(item[key]||"")+"</span>").join(" · ");entry.querySelector(".timeline-copy").append(p);}}}
+      });
+      document.querySelectorAll("#timeline-content .timeline-group").forEach(group=>{group.hidden=!Array.from(group.querySelectorAll(".timeline-entry")).some(e=>!e.hidden);});
+      count.textContent=results.length+" / "+records.length+"件";
+      emptyMessage.hidden=results.length!==0;emptyTagWrap.hidden=results.length!==0;
+      window.dispatchEvent(new Event("archive-filter-change"));
+    };
+    search.addEventListener("input",apply);
+    document.getElementById("clear-filters").addEventListener("click",()=>{search.value="";category="";tagSet.clear();apply();renderButtons();});
+    sortOrder.addEventListener("change",apply);
+    renderButtons();apply();
+  })();
+  </script>
+
 </body>
 </html>
